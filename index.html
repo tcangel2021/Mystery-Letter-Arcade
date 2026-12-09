@@ -1,0 +1,2353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Alphabet Adventure – Classroom Question & Reward Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-sky-top: #4facfe;
+    --bg-sky-bottom: #00f2fe;
+    --board-bg: #fffdf7;
+    --board-border: #ffd166;
+    --text-dark: #1e293b;
+    --text-muted: #64748b;
+    --primary: #ff6b6b;
+    --primary-shadow: #c92a2a;
+    --secondary: #4ecdc4;
+    --secondary-shadow: #0ca678;
+    --accent: #ffd166;
+    --accent-shadow: #f59f00;
+    --purple: #845ef7;
+    --purple-shadow: #5f3dc4;
+    --used-bg: #f59f00;
+    --used-shadow: #b45309;
+    --disabled-bg: #cbd5e1;
+    --disabled-shadow: #94a3b8;
+    --font-display: 'Fredoka', 'Comic Sans MS', 'Trebuchet MS', sans-serif;
+    --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-body);
+    background: linear-gradient(180deg, #56ccf2 0%, #2f80ed 60%, #7bed9f 100%);
+    color: var(--text-dark);
+  }
+
+  /* Decorative Classroom Sky Background */
+  .bg-decor {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .cloud {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 999px;
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.08));
+    animation: floatCloud linear infinite;
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: inherit;
+    border-radius: 50%;
+  }
+  .cloud-1 { width: 160px; height: 50px; top: 8%; left: -180px; animation-duration: 48s; }
+  .cloud-1::before { width: 70px; height: 70px; top: -35px; left: 25px; }
+  .cloud-1::after { width: 55px; height: 55px; top: -22px; left: 80px; }
+
+  .cloud-2 { width: 210px; height: 60px; top: 22%; left: -230px; animation-duration: 64s; animation-delay: -20s; opacity: 0.75; }
+  .cloud-2::before { width: 90px; height: 90px; top: -45px; left: 35px; }
+  .cloud-2::after { width: 70px; height: 70px; top: -30px; left: 105px; }
+
+  .hill {
+    position: absolute;
+    bottom: -60px;
+    border-radius: 50% 50% 0 0;
+    background: #2ed573;
+  }
+  .hill-1 { width: 70vw; height: 180px; left: -10vw; background: #2ed573; }
+  .hill-2 { width: 75vw; height: 210px; right: -10vw; background: #1eae58; }
+
+  @keyframes floatCloud {
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(100vw + 300px)); }
+  }
+
+  /* App Container */
+  #app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(8px, 1.5vh, 18px) clamp(12px, 2vw, 28px);
+    gap: clamp(8px, 1.4vh, 16px);
+  }
+
+  /* Top Navigation Bar */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 4px solid var(--accent);
+    border-radius: 24px;
+    padding: 8px 18px;
+    box-shadow: 0 8px 0 rgba(0, 0, 0, 0.12);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .game-badge {
+    background: linear-gradient(135deg, #ff6b6b, #ff922b);
+    color: white;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    padding: 6px 14px;
+    border-radius: 14px;
+    box-shadow: 0 4px 0 #c92a2a;
+    letter-spacing: 0.5px;
+  }
+
+  .board-heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.8vw, 2.2rem);
+    font-weight: 700;
+    color: #1e293b;
+    text-shadow: 2px 2px 0 #ffe066;
+    letter-spacing: 1px;
+  }
+
+  .hud-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .score-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff9db;
+    border: 3px solid #fcc419;
+    border-radius: 16px;
+    padding: 6px 14px;
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 1.7vw, 1.3rem);
+    font-weight: 700;
+    color: #b45309;
+  }
+
+  /* 3D Arcade Buttons */
+  .btn-3d {
+    border: none;
+    border-radius: 16px;
+    padding: 10px 16px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+    color: #fff;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    position: relative;
+    top: 0;
+  }
+  .btn-3d:hover:not(:disabled) {
+    filter: brightness(1.06);
+    transform: translateY(-2px);
+  }
+  .btn-3d:active:not(:disabled) {
+    transform: translateY(4px);
+  }
+  .btn-3d:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-coral { background: #ff6b6b; box-shadow: 0 5px 0 #c92a2a; }
+  .btn-coral:active:not(:disabled) { box-shadow: 0 1px 0 #c92a2a; }
+
+  .btn-teal { background: #20c997; box-shadow: 0 5px 0 #099268; }
+  .btn-teal:active:not(:disabled) { box-shadow: 0 1px 0 #099268; }
+
+  .btn-gold { background: #fcc419; color: #422006; box-shadow: 0 5px 0 #d97706; }
+  .btn-gold:active:not(:disabled) { box-shadow: 0 1px 0 #d97706; }
+
+  .btn-purple { background: #845ef7; box-shadow: 0 5px 0 #5f3dc4; }
+  .btn-purple:active:not(:disabled) { box-shadow: 0 1px 0 #5f3dc4; }
+
+  .btn-blue { background: #339af0; box-shadow: 0 5px 0 #1864ab; }
+  .btn-blue:active:not(:disabled) { box-shadow: 0 1px 0 #1864ab; }
+
+  .btn-slate { background: #64748b; box-shadow: 0 5px 0 #334155; }
+  .btn-slate:active:not(:disabled) { box-shadow: 0 1px 0 #334155; }
+
+  /* Alphabet Board Frame (Supports Custom Teacher Background Image) */
+  .board-container {
+    flex: 1;
+    background-color: var(--board-bg);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    border: 6px solid #ffd166;
+    border-radius: 32px;
+    box-shadow: 0 12px 0 rgba(0, 0, 0, 0.16), inset 0 4px 12px rgba(255, 209, 102, 0.35);
+    padding: clamp(12px, 2vw, 26px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Optional soft tint layer over custom board image so letters stay crisp */
+  .board-bg-tint {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 253, 247, 0);
+    pointer-events: none;
+    z-index: 0;
+    transition: background 0.2s ease;
+  }
+
+  .alphabet-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: clamp(10px, 1.6vw, 20px);
+    width: 100%;
+    height: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    align-content: center;
+  }
+
+  @media (max-width: 900px) {
+    .alphabet-grid {
+      grid-template-columns: repeat(6, 1fr);
+    }
+  }
+  @media (max-width: 600px) {
+    .alphabet-grid {
+      grid-template-columns: repeat(4, 1fr);
+      overflow-y: auto;
+      align-content: start;
+    }
+  }
+
+  /* 3D Cartoon Letter Tiles */
+  .letter-btn {
+    position: relative;
+    border: 4px solid rgba(255, 255, 255, 0.75);
+    border-radius: 22px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2rem, 4.4vw, 4rem);
+    color: #ffffff;
+    text-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: clamp(64px, 11vh, 125px);
+    transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.2s ease;
+    outline: none;
+  }
+
+  /* Vibrant Rainbow Tile Palette */
+  .tile-c0 { background: linear-gradient(180deg, #ff7675, #d63031); box-shadow: 0 8px 0 #991b1b, 0 12px 18px rgba(0,0,0,0.18); }
+  .tile-c1 { background: linear-gradient(180deg, #fdcb6e, #e17055); box-shadow: 0 8px 0 #9c4221, 0 12px 18px rgba(0,0,0,0.18); }
+  .tile-c2 { background: linear-gradient(180deg, #55efc4, #00b894); box-shadow: 0 8px 0 #065f46, 0 12px 18px rgba(0,0,0,0.18); }
+  .tile-c3 { background: linear-gradient(180deg, #74b9ff, #0984e3); box-shadow: 0 8px 0 #1e40af, 0 12px 18px rgba(0,0,0,0.18); }
+  .tile-c4 { background: linear-gradient(180deg, #a29bfe, #6c5ce7); box-shadow: 0 8px 0 #4c1d95, 0 12px 18px rgba(0,0,0,0.18); }
+  .tile-c5 { background: linear-gradient(180deg, #fd79a8, #e84393); box-shadow: 0 8px 0 #831843, 0 12px 18px rgba(0,0,0,0.18); }
+
+  .letter-btn::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 12%;
+    width: 76%;
+    height: 22%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0));
+    border-radius: 999px;
+    pointer-events: none;
+  }
+
+  .letter-btn:hover:not(.is-locked) {
+    transform: translateY(-5px) scale(1.04);
+    filter: brightness(1.07);
+  }
+  .letter-btn:active:not(.is-locked) {
+    transform: translateY(5px) scale(0.97);
+  }
+
+  /* State 2: Used / Selected Letter */
+  .letter-btn.is-used {
+    background: linear-gradient(180deg, #f59f00, #d97706);
+    box-shadow: 0 6px 0 #78350f;
+    border-color: #fef08a;
+    opacity: 0.86;
+    animation: popUsed 0.45s ease;
+  }
+
+  .letter-btn.is-locked {
+    cursor: not-allowed;
+    opacity: 0.72;
+  }
+
+  .used-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: #16a34a;
+    color: #fff;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    font-size: clamp(0.65rem, 1.1vw, 0.9rem);
+    font-weight: 800;
+    padding: 2px 8px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+    pointer-events: none;
+  }
+
+  /* State 3: Unavailable / No Question Assigned */
+  .letter-btn.is-empty {
+    background: linear-gradient(180deg, #e2e8f0, #cbd5e1);
+    box-shadow: 0 6px 0 #94a3b8;
+    color: #64748b;
+    text-shadow: none;
+    border-color: #f1f5f9;
+  }
+  .empty-dot {
+    position: absolute;
+    bottom: 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #64748b;
+    letter-spacing: 0.5px;
+  }
+
+  @keyframes popUsed {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.14) rotate(-3deg); }
+    70% { transform: scale(0.95) rotate(2deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+
+  /* Modals & Overlays */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.68);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: clamp(10px, 2vw, 24px);
+  }
+  .modal-backdrop.active {
+    display: flex;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal-card {
+    background: #ffffff;
+    border: 6px solid #ffd166;
+    border-radius: 32px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    width: 100%;
+    max-width: 980px;
+    max-height: 94vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: modalBounce 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes modalBounce {
+    from { transform: scale(0.84) translateY(20px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .modal-header {
+    background: linear-gradient(90deg, #4facfe, #00f2fe);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 4px solid #ffd166;
+  }
+
+  .letter-pill {
+    background: #ff6b6b;
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3vw, 2.3rem);
+    font-weight: 700;
+    padding: 4px 20px;
+    border-radius: 18px;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 0 #c92a2a;
+  }
+
+  /* Countdown Timer Display */
+  .timer-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #1e293b;
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 18px;
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2.5vw, 1.9rem);
+    font-weight: 700;
+    border: 3px solid #ffd166;
+  }
+  .timer-box.warning {
+    background: #dc2626;
+    animation: pulseWarn 0.6s infinite alternate;
+  }
+  @keyframes pulseWarn {
+    from { transform: scale(1); }
+    to { transform: scale(1.07); }
+  }
+
+  .modal-body {
+    padding: clamp(16px, 2.5vw, 28px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    align-items: center;
+    text-align: center;
+  }
+
+  .question-media {
+    max-width: 320px;
+    max-height: 220px;
+    border-radius: 20px;
+    border: 4px solid #e2e8f0;
+    object-fit: contain;
+    background: #f8fafc;
+    padding: 6px;
+  }
+
+  .question-text {
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 3.6vw, 2.9rem);
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.25;
+    margin: 0;
+  }
+
+  .pronounce-btn {
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 3px solid #7dd3fc;
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pronounce-btn:hover { background: #bae6fd; }
+
+  /* Multiple Choice Grid */
+  .choices-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    width: 100%;
+    max-width: 780px;
+  }
+  @media (max-width: 600px) {
+    .choices-grid { grid-template-columns: 1fr; }
+  }
+
+  .choice-btn {
+    background: #f1f5f9;
+    border: 4px solid #cbd5e1;
+    border-radius: 20px;
+    padding: 14px 20px;
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2.4vw, 1.85rem);
+    font-weight: 600;
+    color: #1e293b;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #94a3b8;
+    transition: all 0.15s ease;
+  }
+  .choice-btn:hover {
+    background: #e0f2fe;
+    border-color: #38bdf8;
+    transform: translateY(-2px);
+  }
+  .choice-btn.selected-wrong {
+    background: #fee2e2;
+    border-color: #ef4444;
+    color: #991b1b;
+    box-shadow: 0 5px 0 #dc2626;
+  }
+  .choice-btn.selected-correct {
+    background: #dcfce7;
+    border-color: #22c55e;
+    color: #14532d;
+    box-shadow: 0 5px 0 #16a34a;
+  }
+
+  /* Answer Reveal Banner */
+  .answer-banner {
+    background: #dcfce7;
+    border: 4px solid #22c55e;
+    color: #14532d;
+    border-radius: 20px;
+    padding: 12px 26px;
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 2.8vw, 2.2rem);
+    font-weight: 700;
+    display: none;
+  }
+  .answer-banner.visible {
+    display: block;
+    animation: modalBounce 0.25s ease;
+  }
+
+  .feedback-banner {
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+    font-weight: 700;
+    padding: 8px 20px;
+    border-radius: 14px;
+    display: none;
+  }
+  .feedback-banner.visible { display: block; }
+  .feedback-try { background: #fef3c7; color: #92400e; border: 3px solid #f59e0b; }
+  .feedback-ok { background: #dcfce7; color: #166534; border: 3px solid #22c55e; }
+
+  .modal-footer {
+    background: #f8fafc;
+    border-top: 3px solid #e2e8f0;
+    padding: 14px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* Reward Screen Styling */
+  .reward-card {
+    background: radial-gradient(circle at top, #fff9db 0%, #ffe066 100%);
+    border: 8px solid #ff922b;
+    text-align: center;
+    max-width: 680px;
+    position: relative;
+  }
+  .reward-rays {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    color: #d9480f;
+    text-shadow: 2px 2px 0 #fff;
+    margin: 0;
+  }
+  .reward-img-wrap {
+    width: 210px;
+    height: 210px;
+    background: #fff;
+    border: 6px solid #fcc419;
+    border-radius: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 12px 24px rgba(0,0,0,0.18);
+    animation: rewardSpinPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    overflow: hidden;
+  }
+  .reward-img-wrap img {
+    width: 85%;
+    height: 85%;
+    object-fit: contain;
+  }
+  @keyframes rewardSpinPop {
+    0% { transform: scale(0.2) rotate(-18deg); opacity: 0; }
+    70% { transform: scale(1.1) rotate(5deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  .reward-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.8vw, 2.8rem);
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0;
+  }
+  .reward-points-badge {
+    background: #20c997;
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-weight: 700;
+    padding: 8px 28px;
+    border-radius: 999px;
+    border: 4px solid #fff;
+    box-shadow: 0 6px 0 #099268;
+  }
+
+  /* Teacher Settings & Editors Drawer/Modal */
+  .teacher-modal {
+    max-width: 1060px;
+    height: 88vh;
+  }
+  .tabs-bar {
+    display: flex;
+    gap: 8px;
+    background: #f1f5f9;
+    padding: 10px 18px;
+    border-bottom: 3px solid #cbd5e1;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    border: none;
+    background: #e2e8f0;
+    color: #334155;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: #339af0;
+    color: #fff;
+    box-shadow: 0 4px 0 #1864ab;
+  }
+  .tab-pane {
+    display: none;
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    text-align: left;
+  }
+  .tab-pane.active {
+    display: block;
+  }
+
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 16px;
+  }
+  .setting-group {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 16px;
+  }
+  .setting-group h3 {
+    margin: 0 0 12px 0;
+    font-family: var(--font-display);
+    color: #0f172a;
+    font-size: 1.2rem;
+  }
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #e2e8f0;
+    font-weight: 700;
+    font-size: 0.98rem;
+  }
+  .setting-row:last-child { border-bottom: none; }
+
+  .setting-subblock {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 0;
+    border-bottom: 1px solid #e2e8f0;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+  .setting-subblock:last-child { border-bottom: none; }
+
+  .mini-input {
+    width: 100%;
+    padding: 7px 10px;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  .mini-preview-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 0.82rem;
+    color: #334155;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .form-field label {
+    font-weight: 800;
+    font-size: 0.88rem;
+    color: #334155;
+  }
+  .form-field input, .form-field select, .form-field textarea {
+    padding: 9px 12px;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #fff;
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 10px 14px;
+    flex-wrap: wrap;
+  }
+  .item-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 220px;
+  }
+  .item-thumb {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    object-fit: contain;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+  }
+
+  /* Confetti Canvas */
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<!-- Hidden Audio Player for Custom Uploaded Background Music -->
+<audio id="custom-bgm-audio" loop preload="auto"></audio>
+
+<!-- Classroom Background Scenery -->
+<div class="bg-decor">
+  <div class="cloud cloud-1"></div>
+  <div class="cloud cloud-2"></div>
+  <div class="hill hill-1"></div>
+  <div class="hill hill-2"></div>
+</div>
+
+<div id="app">
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <div class="title-group">
+      <span class="game-badge" id="lesson-title-badge">Vocabulary Challenge</span>
+      <h1 class="board-heading">CHOOSE A LETTER!</h1>
+    </div>
+
+    <div class="hud-controls">
+      <div class="score-pill" id="score-display-pill">
+        <span>⭐ Score:</span>
+        <span id="total-score">0</span>
+      </div>
+      <button class="btn-3d btn-gold" id="btn-reset-round" title="Clear used letter markers">🔄 Reset Round</button>
+      <button class="btn-3d btn-slate" id="btn-quick-mute" title="Toggle Sound">🔊</button>
+      <button class="btn-3d btn-blue" id="btn-fullscreen" title="Toggle Fullscreen">⛶ Fullscreen</button>
+      <button class="btn-3d btn-purple" id="btn-open-teacher">⚙️ Teacher Panel</button>
+    </div>
+  </header>
+
+  <!-- Main 26-Letter Board -->
+  <main class="board-container" id="board-container">
+    <div class="board-bg-tint" id="board-bg-tint"></div>
+    <div class="alphabet-grid" id="alphabet-grid" role="grid" aria-label="Alphabet Selection Board"></div>
+  </main>
+</div>
+
+<!-- 1. Question Pop-Up Modal -->
+<div class="modal-backdrop" id="question-modal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span class="letter-pill" id="q-modal-letter">A</span>
+        <span id="q-modal-type" style="font-weight:800;color:#0f172a;background:rgba(255,255,255,0.75);padding:4px 12px;border-radius:12px;">Multiple Choice</span>
+      </div>
+      <div class="timer-box" id="q-timer-box" style="display:none;">
+        <span>⏱️</span>
+        <span id="q-timer-text">30s</span>
+      </div>
+      <button class="btn-3d btn-slate" id="btn-q-close-top">🏠 Back to Home</button>
+    </div>
+
+    <div class="modal-body">
+      <img id="q-image" class="question-media" alt="Question illustration" style="display:none;">
+      <h2 class="question-text" id="q-text">What is this?</h2>
+      <button class="pronounce-btn" id="btn-speak-question" type="button">🔊 Read Aloud</button>
+
+      <div class="choices-grid" id="q-choices-grid"></div>
+
+      <div class="feedback-banner" id="q-feedback-banner"></div>
+      <div class="answer-banner" id="q-answer-banner">Answer: Apple</div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-3d btn-blue" id="btn-show-answer">👁️ Show Answer</button>
+      <button class="btn-3d btn-gold" id="btn-try-again">🔁 Try Again</button>
+      <button class="btn-3d btn-teal" id="btn-confirm-correct">✅ Correct Answer</button>
+      <button class="btn-3d btn-coral" id="btn-get-reward" disabled>🎁 Get Reward!</button>
+      <button class="btn-3d btn-slate" id="btn-q-home">🏠 Back to Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Empty Letter Friendly Modal -->
+<div class="modal-backdrop" id="empty-modal" role="dialog" aria-modal="true">
+  <div class="modal-card" style="max-width:520px;text-align:center;">
+    <div class="modal-header" style="justify-content:center;">
+      <span class="letter-pill" id="empty-modal-letter">X</span>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:4.5rem;">📭</div>
+      <h2 class="question-text" style="font-size:2rem;">Oops! No question for this letter yet!</h2>
+      <p style="font-size:1.15rem;color:var(--text-muted);font-weight:700;margin:0;">
+        Teachers can add a question for this letter inside the <strong>Teacher Panel</strong>.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-3d btn-blue" id="btn-empty-home">🏠 Back to Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Reward Pop-Up Modal -->
+<div class="modal-backdrop" id="reward-modal" role="dialog" aria-modal="true">
+  <div class="modal-card reward-card">
+    <div class="modal-body" style="padding:28px;">
+      <h2 class="reward-rays">🎉 GREAT JOB! 🎉</h2>
+      <div class="reward-img-wrap">
+        <img id="reward-img" alt="Reward">
+      </div>
+      <h3 class="reward-title" id="reward-name">Golden Trophy</h3>
+      <div class="reward-points-badge" id="reward-points">+5 Points!</div>
+    </div>
+    <div class="modal-footer" style="background:rgba(255,255,255,0.75);">
+      <button class="btn-3d btn-blue" id="btn-reward-home" style="font-size:1.3rem;padding:12px 28px;">🏠 Back to Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- 4. Teacher Settings, Questions & Rewards Panel -->
+<div class="modal-backdrop" id="teacher-modal" role="dialog" aria-modal="true">
+  <div class="modal-card teacher-modal">
+    <div class="modal-header">
+      <h2 style="margin:0;font-family:var(--font-display);color:#0f172a;">🛠️ Teacher Control Center</h2>
+      <button class="btn-3d btn-coral" id="btn-close-teacher">✖ Save & Close</button>
+    </div>
+
+    <div class="tabs-bar">
+      <button class="tab-btn active" data-tab="tab-settings">⚙️ Game & Timer Settings</button>
+      <button class="tab-btn" data-tab="tab-questions">❓ Questions (A–Z)</button>
+      <button class="tab-btn" data-tab="tab-rewards">🎁 Rewards & Points</button>
+      <button class="tab-btn" data-tab="tab-json">💾 Import / Export JSON</button>
+    </div>
+
+    <!-- TAB 1: SETTINGS -->
+    <div class="tab-pane active" id="tab-settings">
+      <div class="settings-grid">
+        <div class="setting-group">
+          <h3>🔊 Sound & Music</h3>
+          <div class="setting-row">
+            <span>Sound Effects (Clicks, Cheers, Timers)</span>
+            <input type="checkbox" id="set-sfx" checked>
+          </div>
+          <div class="setting-row">
+            <span>Background Classroom Music</span>
+            <input type="checkbox" id="set-bgm">
+          </div>
+          <div class="setting-row">
+            <span>Master Volume</span>
+            <input type="range" id="set-volume" min="0" max="1" step="0.05" value="0.7">
+          </div>
+          <div class="setting-row">
+            <span>Show Mute Button on Top Bar</span>
+            <input type="checkbox" id="set-show-mute" checked>
+          </div>
+          <div class="setting-subblock">
+            <label for="set-bgm-file">🎵 Upload Custom Background Music (MP3, WAV, OGG)</label>
+            <input type="file" id="set-bgm-file" accept="audio/*" class="mini-input">
+            <input type="text" id="set-bgm-url" class="mini-input" placeholder="Or paste audio URL (blank = default melody)">
+            <div class="mini-preview-bar">
+              <span id="bgm-status-label">Active: Built-in Classroom Melody</span>
+              <button type="button" class="btn-3d btn-slate" id="btn-clear-bgm" style="padding:4px 10px;font-size:0.8rem;">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <h3>🎨 Alphabet Board Background</h3>
+          <div class="setting-subblock">
+            <label for="set-board-bg-file">🖼️ Upload Board Background Image (PNG, JPG, WEBP, GIF)</label>
+            <input type="file" id="set-board-bg-file" accept="image/png,image/jpeg,image/webp,image/gif" class="mini-input">
+            <input type="text" id="set-board-bg-url" class="mini-input" placeholder="Or paste image URL (blank = default cream board)">
+            <div class="mini-preview-bar">
+              <span id="board-bg-status-label">Active: Default Cream Board</span>
+              <button type="button" class="btn-3d btn-slate" id="btn-clear-board-bg" style="padding:4px 10px;font-size:0.8rem;">Reset</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <span>Soft Overlay Tint (Improves Letter Contrast)</span>
+            <input type="range" id="set-board-bg-tint" min="0" max="0.75" step="0.05" value="0.15">
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <h3>⏱️ Countdown Timer</h3>
+          <div class="setting-row">
+            <span>Question Timer Duration</span>
+            <select id="set-timer">
+              <option value="0">None (No Timer)</option>
+              <option value="10">10 seconds</option>
+              <option value="20">20 seconds</option>
+              <option value="30" selected>30 seconds</option>
+              <option value="60">1 minute</option>
+              <option value="120">2 minutes</option>
+              <option value="180">3 minutes</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <span>Warning Beep (Last 5 Seconds)</span>
+            <input type="checkbox" id="set-timer-warn" checked>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <h3>🎮 Classroom Gameplay Rules</h3>
+          <div class="setting-row">
+            <span>Mark Letters as "Used"</span>
+            <input type="checkbox" id="set-mark-used" checked>
+          </div>
+          <div class="setting-row">
+            <span>Lock Used Letters (Prevent Repeat Clicks)</span>
+            <input type="checkbox" id="set-lock-used" checked>
+          </div>
+          <div class="setting-row">
+            <span>Show Multiple-Choice Options</span>
+            <input type="checkbox" id="set-show-choices" checked>
+          </div>
+          <div class="setting-row">
+            <span>Show "Show Answer" Button</span>
+            <input type="checkbox" id="set-allow-show-ans" checked>
+          </div>
+          <div class="setting-row">
+            <span>Show Class Score Counter</span>
+            <input type="checkbox" id="set-show-score" checked>
+          </div>
+          <div class="setting-row">
+            <span>Automatic Random Reward Selection</span>
+            <input type="checkbox" id="set-auto-reward" checked>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <h3>🔄 Round & Deck Actions</h3>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button class="btn-3d btn-gold" id="btn-set-reset-round">🔄 Reset Round (Clear Used Letters)</button>
+            <button class="btn-3d btn-blue" id="btn-set-reset-score">0️⃣ Reset Score to 0</button>
+            <button class="btn-3d btn-purple" id="btn-set-shuffle-q">🔀 Shuffle Questions Across Letters</button>
+            <button class="btn-3d btn-teal" id="btn-set-shuffle-r">🎲 Shuffle Reward Order</button>
+            <button class="btn-3d btn-coral" id="btn-set-factory">⚠️ Restore Default Sample Lesson</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: QUESTION EDITOR -->
+    <div class="tab-pane" id="tab-questions">
+      <div class="form-grid" id="question-form">
+        <div class="form-field" style="grid-column: 1 / -1;">
+          <label>Lesson / Game Title</label>
+          <input type="text" id="inp-game-title" value="Vocabulary Challenge">
+        </div>
+        <div class="form-field">
+          <label>Letter (A–Z)</label>
+          <select id="inp-q-letter"></select>
+        </div>
+        <div class="form-field">
+          <label>Question Type</label>
+          <select id="inp-q-type">
+            <option value="multiple-choice">Multiple Choice</option>
+            <option value="picture-id">Picture Identification</option>
+            <option value="vocabulary">Vocabulary</option>
+            <option value="sentence-completion">Sentence Completion</option>
+            <option value="short-answer">Short Answer</option>
+            <option value="yes-no">Yes / No</option>
+          </select>
+        </div>
+        <div class="form-field" style="grid-column: span 2;">
+          <label>Question Prompt</label>
+          <input type="text" id="inp-q-text" placeholder="e.g., What fruit is red and crunchy?">
+        </div>
+        <div class="form-field" style="grid-column: span 2;">
+          <label>Answer Choices (comma-separated, optional)</label>
+          <input type="text" id="inp-q-choices" placeholder="Apple, Banana, Orange, Grape">
+        </div>
+        <div class="form-field">
+          <label>Correct Answer</label>
+          <input type="text" id="inp-q-answer" placeholder="Apple">
+        </div>
+        <div class="form-field">
+          <label>Optional Question Image (Upload)</label>
+          <input type="file" id="inp-q-img-file" accept="image/png,image/jpeg,image/webp,image/gif">
+        </div>
+        <div class="form-field" style="grid-column: span 2;">
+          <label>Or Image URL / Path</label>
+          <input type="text" id="inp-q-img-url" placeholder="https://... or images/apple.png">
+        </div>
+        <div class="form-field" style="grid-column: 1 / -1; flex-direction:row; gap:10px;">
+          <button class="btn-3d btn-teal" id="btn-save-question" type="button">💾 Save Question to Letter</button>
+          <button class="btn-3d btn-slate" id="btn-clear-q-form" type="button">Clear Form</button>
+        </div>
+      </div>
+
+      <h3 style="font-family:var(--font-display);margin:0 0 10px 0;">Configured Questions (<span id="q-count">0</span>/26)</h3>
+      <div class="item-list" id="questions-admin-list"></div>
+    </div>
+
+    <!-- TAB 3: REWARD EDITOR -->
+    <div class="tab-pane" id="tab-rewards">
+      <div class="form-grid">
+        <input type="hidden" id="inp-r-id">
+        <div class="form-field">
+          <label>Reward Name</label>
+          <input type="text" id="inp-r-name" placeholder="e.g., Golden Trophy">
+        </div>
+        <div class="form-field">
+          <label>Points Value (or 0 for random 1–5)</label>
+          <input type="number" id="inp-r-points" value="2" min="0" max="100">
+        </div>
+        <div class="form-field">
+          <label>Drop Weight / Probability (1–10)</label>
+          <input type="number" id="inp-r-weight" value="3" min="1" max="20">
+        </div>
+        <div class="form-field">
+          <label>Assigned Letter (Optional, blank = Random Pool)</label>
+          <select id="inp-r-letter">
+            <option value="">Any (Random Pool)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Upload Reward Image (PNG, JPG, WEBP, GIF)</label>
+          <input type="file" id="inp-r-img-file" accept="image/png,image/jpeg,image/webp,image/gif">
+        </div>
+        <div class="form-field">
+          <label>Or Image URL / Data URI</label>
+          <input type="text" id="inp-r-img-url" placeholder="images/trophy.png">
+        </div>
+        <div class="form-field" style="grid-column: 1 / -1; flex-direction:row; gap:10px;">
+          <button class="btn-3d btn-teal" id="btn-save-reward" type="button">➕ Save Reward</button>
+          <button class="btn-3d btn-slate" id="btn-clear-r-form" type="button">Clear Form</button>
+        </div>
+      </div>
+
+      <h3 style="font-family:var(--font-display);margin:0 0 10px 0;">Active Rewards (<span id="r-count">0</span>)</h3>
+      <div class="item-list" id="rewards-admin-list"></div>
+    </div>
+
+    <!-- TAB 4: JSON IMPORT / EXPORT -->
+    <div class="tab-pane" id="tab-json">
+      <div class="settings-grid">
+        <div class="setting-group">
+          <h3>❓ Questions JSON</h3>
+          <p style="font-size:0.9rem;color:#475569;">Export your current A–Z lesson to share or back up, or upload a saved <code>questions.json</code> file.</p>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button class="btn-3d btn-blue" id="btn-export-q">⬇️ Download questions.json</button>
+            <label class="btn-3d btn-teal" style="cursor:pointer;">
+              ⬆️ Import questions.json
+              <input type="file" id="file-import-q" accept=".json,application/json" style="display:none;">
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <h3>🎁 Rewards JSON</h3>
+          <p style="font-size:0.9rem;color:#475569;">Export your custom reward images and point rules, or load a saved <code>rewards.json</code> file.</p>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button class="btn-3d btn-gold" id="btn-export-r">⬇️ Download rewards.json</button>
+            <label class="btn-3d btn-purple" style="cursor:pointer;">
+              ⬆️ Import rewards.json
+              <input type="file" id="file-import-r" accept=".json,application/json" style="display:none;">
+            </label>
+          </div>
+        </div>
+      </div>
+      <div id="json-status-msg" style="margin-top:16px;font-weight:800;padding:12px;border-radius:12px;display:none;"></div>
+      <p style="margin-top:16px;font-size:0.9rem;color:#64748b;">
+        <strong>Note on Browser Storage:</strong> Edits are automatically saved in this browser's <code>localStorage</code>. Always download JSON backups if you switch computers, use Incognito mode, or clear browser data.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  const STORAGE_KEY = 'alphabet_adventure_state_v1';
+
+  /* Built-in Crisp Vector SVG Data URIs so rewards & sample icons work 100% offline */
+  const svgIcon = (emoji, bg) =>
+    `data:image/svg+xml;utf8,${encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <rect width="120" height="120" rx="28" fill="${bg}"/>
+        <text x="60" y="78" font-size="68" text-anchor="middle">${emoji}</text>
+      </svg>`
+    )}`;
+
+  const DEFAULT_REWARDS = [
+    { id: 'reward_1', name: 'Hamburger', image: svgIcon('🍔', '#fff3bf'), points: 2, weight: 4, assignedLetter: '' },
+    { id: 'reward_2', name: 'Pizza Slice', image: svgIcon('🍕', '#ffe8cc'), points: 3, weight: 3, assignedLetter: '' },
+    { id: 'reward_3', name: 'Ice Cream', image: svgIcon('🍦', '#f3d9fa'), points: 1, weight: 5, assignedLetter: '' },
+    { id: 'reward_4', name: 'Super Star', image: svgIcon('⭐', '#fff9db'), points: 2, weight: 4, assignedLetter: '' },
+    { id: 'reward_5', name: 'Golden Trophy', image: svgIcon('🏆', '#fef08a'), points: 5, weight: 1, assignedLetter: '' },
+    { id: 'reward_6', name: 'Mystery Gift', image: svgIcon('🎁', '#d0ebff'), points: 0, weight: 2, assignedLetter: '' }
+  ];
+
+  const DEFAULT_QUESTIONS = [
+    { letter: 'A', question: 'What red fruit starts with the letter A?', image: svgIcon('🍎', '#ffe3e3'), type: 'multiple-choice', choices: ['Apple', 'Banana', 'Orange', 'Grape'], answer: 'Apple' },
+    { letter: 'B', question: 'Complete the sentence: Monkeys love to eat yellow ____.', image: svgIcon('🍌', '#fff9db'), type: 'sentence-completion', choices: ['bananas', 'rocks', 'shoes', 'pencils'], answer: 'bananas' },
+    { letter: 'C', question: 'Which pet says "Meow"?', image: svgIcon('🐱', '#fff3bf'), type: 'multiple-choice', choices: ['Dog', 'Cat', 'Fish', 'Bird'], answer: 'Cat' },
+    { letter: 'D', question: 'Name an animal that barks and wags its tail.', image: svgIcon('🐶', '#e7f5ff'), type: 'short-answer', choices: [], answer: 'Dog' },
+    { letter: 'E', question: 'Which giant gray animal has a long trunk?', image: svgIcon('🐘', '#f1f5f9'), type: 'multiple-choice', choices: ['Elephant', 'Mouse', 'Rabbit', 'Duck'], answer: 'Elephant' },
+    { letter: 'F', question: 'Yes or No: Can a fish swim underwater?', image: svgIcon('🐠', '#d0ebff'), type: 'yes-no', choices: ['Yes', 'No'], answer: 'Yes' },
+    { letter: 'G', question: 'Which tall animal has a very long neck?', image: svgIcon('🦒', '#fff3bf'), type: 'multiple-choice', choices: ['Giraffe', 'Penguin', 'Turtle', 'Frog'], answer: 'Giraffe' },
+    { letter: 'H', question: 'What do you wear on your head on a sunny day?', image: svgIcon('👒', '#ffec99'), type: 'vocabulary', choices: ['Hat', 'Sock', 'Glove', 'Boot'], answer: 'Hat' },
+    { letter: 'I', question: 'What cold sweet treat melts in the sun?', image: svgIcon('🍨', '#f3d9fa'), type: 'picture-id', choices: ['Ice cream', 'Soup', 'Toast', 'Carrot'], answer: 'Ice cream' },
+    { letter: 'J', question: 'What do you wear when it is cold outside?', image: svgIcon('🧥', '#dbe4ff'), type: 'multiple-choice', choices: ['Jacket', 'Swimsuit', 'Sandals', 'Shorts'], answer: 'Jacket' },
+    { letter: 'K', question: 'What toy flies high in the sky on a windy day?', image: svgIcon('🪁', '#e3fafc'), type: 'multiple-choice', choices: ['Kite', 'Submarine', 'Anchor', 'Pillow'], answer: 'Kite' },
+    { letter: 'L', question: 'Which big cat is called the "King of the Jungle"?', image: svgIcon('🦁', '#fff3bf'), type: 'short-answer', choices: [], answer: 'Lion' },
+    { letter: 'M', question: 'What shines in the night sky next to the stars?', image: svgIcon('🌙', '#eef2ff'), type: 'multiple-choice', choices: ['Moon', 'Rainbow', 'Puddle', 'Tree'], answer: 'Moon' },
+    { letter: 'N', question: 'Where do birds lay their eggs?', image: svgIcon('🪺', '#f4fce3'), type: 'vocabulary', choices: ['Nest', 'Garage', 'Pocket', 'Mailbox'], answer: 'Nest' },
+    { letter: 'O', question: 'Which sea creature has eight arms?', image: svgIcon('🐙', '#ffe3e3'), type: 'multiple-choice', choices: ['Octopus', 'Horse', 'Spider', 'Cow'], answer: 'Octopus' },
+    { letter: 'P', question: 'What tool do you use to write and erase in class?', image: svgIcon('✏️', '#fff9db'), type: 'multiple-choice', choices: ['Pencil', 'Spoon', 'Hammer', 'Brush'], answer: 'Pencil' },
+    { letter: 'Q', question: 'Who wears a crown and lives in a castle?', image: svgIcon('👑', '#fff3bf'), type: 'vocabulary', choices: ['Queen', 'Farmer', 'Pilot', 'Chef'], answer: 'Queen' },
+    { letter: 'R', question: 'What colorful arch appears after rain and sunshine?', image: svgIcon('🌈', '#e7f5ff'), type: 'picture-id', choices: ['Rainbow', 'Snowman', 'Volcano', 'Desert'], answer: 'Rainbow' },
+    { letter: 'S', question: 'Complete the sentence: Look at the bright yellow ____ in the sky!', image: svgIcon('☀️', '#fff9db'), type: 'sentence-completion', choices: ['sun', 'chair', 'book', 'shoe'], answer: 'sun' },
+    { letter: 'T', question: 'Which slow green reptile carries its house on its back?', image: svgIcon('🐢', '#d3f9d8'), type: 'multiple-choice', choices: ['Turtle', 'Cheetah', 'Eagle', 'Shark'], answer: 'Turtle' },
+    { letter: 'U', question: 'What do you open to stay dry in the rain?', image: svgIcon('☂️', '#f3d9fa'), type: 'multiple-choice', choices: ['Umbrella', 'Sunglasses', 'Towel', 'Fan'], answer: 'Umbrella' },
+    { letter: 'V', question: 'Which musical instrument has four strings and is played with a bow?', image: svgIcon('🎻', '#ffe8cc'), type: 'vocabulary', choices: ['Violin', 'Drum', 'Trumpet', 'Flute'], answer: 'Violin' },
+    { letter: 'W', question: 'What is the largest animal living in the ocean?', image: svgIcon('🐋', '#d0ebff'), type: 'multiple-choice', choices: ['Whale', 'Goldfish', 'Crab', 'Frog'], answer: 'Whale' },
+    { letter: 'X', question: 'Which musical instrument has wooden or metal bars you hit with mallets?', image: svgIcon('🎶', '#e5dbff'), type: 'short-answer', choices: [], answer: 'Xylophone' },
+    { letter: 'Y', question: 'What color is a ripe lemon or a school bus?', image: svgIcon('🍋', '#fff9db'), type: 'multiple-choice', choices: ['Yellow', 'Purple', 'Blue', 'Black'], answer: 'Yellow' },
+    { letter: 'Z', question: 'Which horse-like animal has black and white stripes?', image: svgIcon('🦓', '#f1f5f9'), type: 'picture-id', choices: ['Zebra', 'Tiger', 'Bear', 'Koala'], answer: 'Zebra' }
+  ];
+
+  const DEFAULT_SETTINGS = {
+    sfx: true,
+    bgm: false,
+    volume: 0.7,
+    showMute: true,
+    customBgmData: '',
+    customBgmName: '',
+    boardBgImage: '',
+    boardBgName: '',
+    boardBgTint: 0.15,
+    timerSeconds: 30,
+    timerWarn: true,
+    markUsed: true,
+    lockUsed: true,
+    showChoices: true,
+    allowShowAnswer: true,
+    showScore: true,
+    autoReward: true
+  };
+
+  /* Application State */
+  let state = {
+    gameTitle: 'Vocabulary Challenge',
+    questions: structuredClone(DEFAULT_QUESTIONS),
+    rewards: structuredClone(DEFAULT_REWARDS),
+    settings: { ...DEFAULT_SETTINGS },
+    usedLetters: [],
+    score: 0
+  };
+
+  let activeLetter = null;
+  let activeQuestion = null;
+  let answerConfirmed = false;
+  let timerInterval = null;
+  let remainingSeconds = 0;
+
+  /* Web Audio Synthesizer + Custom Audio File Support */
+  const SoundEngine = (() => {
+    let ctx = null;
+    let bgmTimer = null;
+    let bgmStep = 0;
+    const customAudioEl = document.getElementById('custom-bgm-audio');
+
+    function ensureCtx() {
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) ctx = new AudioCtx();
+      }
+      if (ctx && ctx.state === 'suspended') ctx.resume();
+    }
+
+    function playTone(freq, duration = 0.15, type = 'sine', delay = 0, volMult = 1) {
+      if (!state.settings.sfx) return;
+      ensureCtx();
+      if (!ctx) return;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+
+      const vol = Math.max(0.001, state.settings.volume * 0.25 * volMult);
+      gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration);
+    }
+
+    function click() {
+      playTone(520, 0.08, 'triangle', 0, 0.8);
+      playTone(680, 0.08, 'triangle', 0.04, 0.6);
+    }
+
+    function correct() {
+      playTone(523.25, 0.14, 'triangle', 0);     // C5
+      playTone(659.25, 0.14, 'triangle', 0.1);   // E5
+      playTone(783.99, 0.14, 'triangle', 0.2);   // G5
+      playTone(1046.50, 0.35, 'triangle', 0.3);  // C6
+    }
+
+    function wrong() {
+      playTone(260, 0.18, 'sawtooth', 0, 0.5);
+      playTone(210, 0.26, 'sawtooth', 0.14, 0.5);
+    }
+
+    function reward() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+      notes.forEach((n, i) => playTone(n, 0.16, 'sine', i * 0.09, 1.1));
+    }
+
+    function tickWarn() {
+      if (!state.settings.timerWarn) return;
+      playTone(880, 0.09, 'sine', 0, 0.6);
+    }
+
+    function timeUp() {
+      playTone(440, 0.2, 'square', 0, 0.5);
+      playTone(330, 0.4, 'square', 0.18, 0.5);
+    }
+
+    function updateBgm() {
+      if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+      }
+
+      const customSrc = (state.settings.customBgmData || '').trim();
+      customAudioEl.volume = Math.max(0, Math.min(1, state.settings.volume));
+
+      if (!state.settings.bgm) {
+        customAudioEl.pause();
+        return;
+      }
+
+      // If teacher uploaded or linked a custom audio track, play it instead of the built-in synth melody
+      if (customSrc) {
+        if (customAudioEl.src !== customSrc) {
+          customAudioEl.src = customSrc;
+        }
+        customAudioEl.play().catch(() => {});
+        return;
+      } else {
+        customAudioEl.pause();
+        customAudioEl.removeAttribute('src');
+      }
+
+      // Fallback built-in classroom melody
+      const melody = [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 440.00, 392.00];
+      bgmTimer = setInterval(() => {
+        if (!state.settings.bgm || (state.settings.customBgmData || '').trim()) return;
+        ensureCtx();
+        if (!ctx || ctx.state !== 'running') return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = melody[bgmStep % melody.length];
+        bgmStep++;
+        const vol = Math.max(0.001, state.settings.volume * 0.05);
+        gain.gain.setValueAtTime(vol, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.38);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.4);
+      }, 480);
+    }
+
+    return { click, correct, wrong, reward, tickWarn, timeUp, updateBgm };
+  })();
+
+  /* Confetti Particle Animation */
+  function launchConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const colors = ['#ff6b6b', '#fcc419', '#20c997', '#339af0', '#845ef7', '#ff922b'];
+    const particles = Array.from({ length: 110 }, () => ({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * 200,
+      w: 8 + Math.random() * 8,
+      h: 10 + Math.random() * 10,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vx: -3 + Math.random() * 6,
+      vy: 3 + Math.random() * 5,
+      rot: Math.random() * Math.PI * 2,
+      vrot: -0.12 + Math.random() * 0.24
+    }));
+
+    let frame = 0;
+    function step() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      frame++;
+      if (frame < 135) requestAnimationFrame(step);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* Persistence */
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      console.warn('LocalStorage quota exceeded or unavailable:', e);
+    }
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.questions) && Array.isArray(parsed.rewards)) {
+          state = {
+            gameTitle: parsed.gameTitle || 'Vocabulary Challenge',
+            questions: parsed.questions,
+            rewards: parsed.rewards,
+            settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+            usedLetters: Array.isArray(parsed.usedLetters) ? parsed.usedLetters : [],
+            score: Number(parsed.score) || 0
+          };
+        }
+      }
+    } catch (e) {
+      console.warn('Could not load saved state:', e);
+    }
+  }
+
+  /* Apply Custom Board Background Image */
+  function applyBoardBackground() {
+    const board = document.getElementById('board-container');
+    const tintLayer = document.getElementById('board-bg-tint');
+    const bgImg = (state.settings.boardBgImage || '').trim();
+    const tintAlpha = Number(state.settings.boardBgTint) || 0;
+
+    if (bgImg) {
+      board.style.backgroundImage = `url("${bgImg.replace(/"/g, '\\"')}")`;
+      tintLayer.style.background = `rgba(255, 253, 247, ${tintAlpha})`;
+    } else {
+      board.style.backgroundImage = 'none';
+      tintLayer.style.background = 'rgba(255, 253, 247, 0)';
+    }
+  }
+
+  /* Render Alphabet Board */
+  function renderBoard() {
+    applyBoardBackground();
+
+    const grid = document.getElementById('alphabet-grid');
+    grid.innerHTML = '';
+
+    document.getElementById('lesson-title-badge').textContent = state.gameTitle;
+    document.getElementById('total-score').textContent = state.score;
+    document.getElementById('score-display-pill').style.display = state.settings.showScore ? 'flex' : 'none';
+    document.getElementById('btn-quick-mute').style.display = state.settings.showMute ? 'inline-flex' : 'none';
+    document.getElementById('btn-quick-mute').textContent = state.settings.sfx ? '🔊' : '🔇';
+
+    const questionMap = new Map(state.questions.map(q => [q.letter.toUpperCase(), q]));
+
+    ALPHABET.forEach((letter, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `letter-btn tile-c${idx % 6}`;
+      btn.textContent = letter;
+      btn.setAttribute('aria-label', `Letter ${letter}`);
+
+      const hasQuestion = questionMap.has(letter);
+      const isUsed = state.settings.markUsed && state.usedLetters.includes(letter);
+      const isLocked = isUsed && state.settings.lockUsed;
+
+      if (!hasQuestion) {
+        btn.classList.add('is-empty');
+        const tag = document.createElement('span');
+        tag.className = 'empty-dot';
+        tag.textContent = 'EMPTY';
+        btn.appendChild(tag);
+      } else if (isUsed) {
+        btn.classList.add('is-used');
+        if (isLocked) btn.classList.add('is-locked');
+        const badge = document.createElement('span');
+        badge.className = 'used-badge';
+        badge.innerHTML = '✓ USED';
+        btn.appendChild(badge);
+      }
+
+      btn.addEventListener('click', () => handleLetterClick(letter, hasQuestion, isLocked));
+      grid.appendChild(btn);
+    });
+  }
+
+  /* Handle Letter Selection */
+  function handleLetterClick(letter, hasQuestion, isLocked) {
+    if (isLocked) {
+      SoundEngine.wrong();
+      return;
+    }
+
+    SoundEngine.click();
+
+    if (!hasQuestion) {
+      document.getElementById('empty-modal-letter').textContent = letter;
+      document.getElementById('empty-modal').classList.add('active');
+      return;
+    }
+
+    activeLetter = letter;
+    activeQuestion = state.questions.find(q => q.letter.toUpperCase() === letter);
+
+    // Mark as used immediately
+    if (state.settings.markUsed && !state.usedLetters.includes(letter)) {
+      state.usedLetters.push(letter);
+      saveState();
+      renderBoard();
+    }
+
+    openQuestionModal(activeQuestion);
+  }
+
+  /* Question Pop-Up Logic */
+  function openQuestionModal(q) {
+    answerConfirmed = false;
+    const modal = document.getElementById('question-modal');
+    document.getElementById('q-modal-letter').textContent = q.letter.toUpperCase();
+    document.getElementById('q-modal-type').textContent = formatTypeLabel(q.type);
+    document.getElementById('q-text').textContent = q.question;
+
+    const imgEl = document.getElementById('q-image');
+    if (q.image && q.image.trim() !== '') {
+      imgEl.src = q.image;
+      imgEl.style.display = 'block';
+    } else {
+      imgEl.style.display = 'none';
+    }
+
+    // Reset feedback & buttons
+    const ansBanner = document.getElementById('q-answer-banner');
+    ansBanner.textContent = `Answer: ${q.answer}`;
+    ansBanner.classList.remove('visible');
+
+    const fbBanner = document.getElementById('q-feedback-banner');
+    fbBanner.classList.remove('visible', 'feedback-try', 'feedback-ok');
+
+    document.getElementById('btn-get-reward').disabled = true;
+    document.getElementById('btn-show-answer').style.display = state.settings.allowShowAnswer ? 'inline-flex' : 'none';
+
+    // Choices
+    const choicesGrid = document.getElementById('q-choices-grid');
+    choicesGrid.innerHTML = '';
+    const choices = Array.isArray(q.choices) ? q.choices.filter(c => c.trim() !== '') : [];
+
+    if (state.settings.showChoices && choices.length > 0) {
+      choicesGrid.style.display = 'grid';
+      choices.forEach(choiceText => {
+        const cBtn = document.createElement('button');
+        cBtn.type = 'button';
+        cBtn.className = 'choice-btn';
+        cBtn.textContent = choiceText;
+        cBtn.addEventListener('click', () => handleChoiceSelection(cBtn, choiceText, q.answer));
+        choicesGrid.appendChild(cBtn);
+      });
+    } else {
+      choicesGrid.style.display = 'none';
+    }
+
+    modal.classList.add('active');
+    startTimer();
+  }
+
+  function handleChoiceSelection(btn, chosen, correctAns) {
+    const isMatch = chosen.trim().toLowerCase() === correctAns.trim().toLowerCase();
+    const fb = document.getElementById('q-feedback-banner');
+    fb.classList.add('visible');
+
+    if (isMatch) {
+      btn.classList.add('selected-correct');
+      fb.className = 'feedback-banner visible feedback-ok';
+      fb.textContent = '🎉 Awesome! That is correct!';
+      confirmCorrectAnswer();
+    } else {
+      btn.classList.add('selected-wrong');
+      fb.className = 'feedback-banner visible feedback-try';
+      fb.textContent = '🤔 Not quite! Try again!';
+      SoundEngine.wrong();
+    }
+  }
+
+  function confirmCorrectAnswer() {
+    if (!answerConfirmed) {
+      answerConfirmed = true;
+      SoundEngine.correct();
+    }
+    stopTimer();
+    document.getElementById('q-answer-banner').classList.add('visible');
+    document.getElementById('btn-get-reward').disabled = false;
+  }
+
+  function resetQuestionAttempt() {
+    SoundEngine.click();
+    answerConfirmed = false;
+    document.getElementById('btn-get-reward').disabled = true;
+    document.getElementById('q-answer-banner').classList.remove('visible');
+    const fb = document.getElementById('q-feedback-banner');
+    fb.classList.remove('visible', 'feedback-try', 'feedback-ok');
+    document.querySelectorAll('.choice-btn').forEach(b => {
+      b.classList.remove('selected-wrong', 'selected-correct');
+    });
+    startTimer();
+  }
+
+  /* Timer Management */
+  function startTimer() {
+    stopTimer();
+    const box = document.getElementById('q-timer-box');
+    const text = document.getElementById('q-timer-text');
+    const duration = Number(state.settings.timerSeconds) || 0;
+
+    if (duration <= 0) {
+      box.style.display = 'none';
+      return;
+    }
+
+    remainingSeconds = duration;
+    box.style.display = 'flex';
+    box.classList.remove('warning');
+    text.textContent = formatTime(remainingSeconds);
+
+    timerInterval = setInterval(() => {
+      remainingSeconds--;
+      if (remainingSeconds <= 5 && remainingSeconds > 0) {
+        box.classList.add('warning');
+        SoundEngine.tickWarn();
+      }
+      if (remainingSeconds <= 0) {
+        stopTimer();
+        box.classList.add('warning');
+        text.textContent = "⏰ Time's Up!";
+        SoundEngine.timeUp();
+      } else {
+        text.textContent = formatTime(remainingSeconds);
+      }
+    }, 1000);
+  }
+
+  function stopTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+
+  function formatTime(sec) {
+    if (sec < 60) return `${sec}s`;
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
+  }
+
+  function formatTypeLabel(t) {
+    const map = {
+      'multiple-choice': 'Multiple Choice',
+      'picture-id': 'Picture Identification',
+      'vocabulary': 'Vocabulary',
+      'sentence-completion': 'Sentence Completion',
+      'short-answer': 'Short Answer',
+      'yes-no': 'Yes / No'
+    };
+    return map[t] || 'Question';
+  }
+
+  /* Reward Selection & Celebration */
+  function openRewardModal() {
+    stopTimer();
+    document.getElementById('question-modal').classList.remove('active');
+
+    let pool = state.rewards.length > 0 ? state.rewards : DEFAULT_REWARDS;
+    let chosenReward = null;
+
+    // Check if an assigned reward exists for this letter
+    const assigned = pool.find(r => r.assignedLetter && r.assignedLetter.toUpperCase() === activeLetter);
+    if (assigned) {
+      chosenReward = assigned;
+    } else if (state.settings.autoReward) {
+      // Weighted random draw
+      const totalWeight = pool.reduce((sum, r) => sum + (Number(r.weight) || 1), 0);
+      let roll = Math.random() * totalWeight;
+      for (const r of pool) {
+        roll -= (Number(r.weight) || 1);
+        if (roll <= 0) {
+          chosenReward = r;
+          break;
+        }
+      }
+      if (!chosenReward) chosenReward = pool[0];
+    } else {
+      // Sequential cycle based on score
+      chosenReward = pool[state.score % pool.length];
+    }
+
+    let pts = Number(chosenReward.points);
+    if (pts === 0) {
+      // Mystery gift random 1–5 points
+      pts = Math.floor(Math.random() * 5) + 1;
+    }
+
+    state.score += pts;
+    saveState();
+    renderBoard();
+
+    document.getElementById('reward-img').src = chosenReward.image || svgIcon('🌟', '#fff9db');
+    document.getElementById('reward-name').textContent = chosenReward.name;
+    document.getElementById('reward-points').textContent = `+${pts} Point${pts === 1 ? '' : 's'}!`;
+
+    document.getElementById('reward-modal').classList.add('active');
+    SoundEngine.reward();
+    launchConfetti();
+  }
+
+  function closeAllModalsToHome() {
+    stopTimer();
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    document.getElementById('question-modal').classList.remove('active');
+    document.getElementById('empty-modal').classList.remove('active');
+    document.getElementById('reward-modal').classList.remove('active');
+    renderBoard();
+  }
+
+  /* Text-to-Speech Pronunciation */
+  function speakCurrentQuestion() {
+    if (!activeQuestion || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(activeQuestion.question);
+    utter.rate = 0.92;
+    utter.pitch = 1.05;
+    window.speechSynthesis.speak(utter);
+  }
+
+  /* Teacher Control Panel Logic */
+  function syncTeacherUI() {
+    document.getElementById('set-sfx').checked = state.settings.sfx;
+    document.getElementById('set-bgm').checked = state.settings.bgm;
+    document.getElementById('set-volume').value = state.settings.volume;
+    document.getElementById('set-show-mute').checked = state.settings.showMute;
+
+    // Custom BGM status
+    const isBgmDataUri = (state.settings.customBgmData || '').startsWith('data:');
+    document.getElementById('set-bgm-url').value = isBgmDataUri ? '' : (state.settings.customBgmData || '');
+    document.getElementById('bgm-status-label').textContent = state.settings.customBgmData
+      ? `Active: ${state.settings.customBgmName || 'Custom Audio Track'}`
+      : 'Active: Built-in Classroom Melody';
+
+    // Custom Board Background status
+    const isBgDataUri = (state.settings.boardBgImage || '').startsWith('data:');
+    document.getElementById('set-board-bg-url').value = isBgDataUri ? '' : (state.settings.boardBgImage || '');
+    document.getElementById('board-bg-status-label').textContent = state.settings.boardBgImage
+      ? `Active: ${state.settings.boardBgName || 'Custom Board Image'}`
+      : 'Active: Default Cream Board';
+    document.getElementById('set-board-bg-tint').value = state.settings.boardBgTint ?? 0.15;
+
+    document.getElementById('set-timer').value = String(state.settings.timerSeconds);
+    document.getElementById('set-timer-warn').checked = state.settings.timerWarn;
+    document.getElementById('set-mark-used').checked = state.settings.markUsed;
+    document.getElementById('set-lock-used').checked = state.settings.lockUsed;
+    document.getElementById('set-show-choices').checked = state.settings.showChoices;
+    document.getElementById('set-allow-show-ans').checked = state.settings.allowShowAnswer;
+    document.getElementById('set-show-score').checked = state.settings.showScore;
+    document.getElementById('set-auto-reward').checked = state.settings.autoReward;
+    document.getElementById('inp-game-title').value = state.gameTitle;
+
+    renderQuestionsAdminList();
+    renderRewardsAdminList();
+  }
+
+  function readSettingsFromUI() {
+    state.settings.sfx = document.getElementById('set-sfx').checked;
+    state.settings.bgm = document.getElementById('set-bgm').checked;
+    state.settings.volume = parseFloat(document.getElementById('set-volume').value);
+    state.settings.showMute = document.getElementById('set-show-mute').checked;
+    state.settings.boardBgTint = parseFloat(document.getElementById('set-board-bg-tint').value);
+
+    const bgmUrlVal = document.getElementById('set-bgm-url').value.trim();
+    if (bgmUrlVal) {
+      state.settings.customBgmData = bgmUrlVal;
+      state.settings.customBgmName = 'Custom Audio URL';
+    } else if (!(state.settings.customBgmData || '').startsWith('data:')) {
+      state.settings.customBgmData = '';
+      state.settings.customBgmName = '';
+    }
+
+    const boardUrlVal = document.getElementById('set-board-bg-url').value.trim();
+    if (boardUrlVal) {
+      state.settings.boardBgImage = boardUrlVal;
+      state.settings.boardBgName = 'Custom Image URL';
+    } else if (!(state.settings.boardBgImage || '').startsWith('data:')) {
+      state.settings.boardBgImage = '';
+      state.settings.boardBgName = '';
+    }
+
+    state.settings.timerSeconds = parseInt(document.getElementById('set-timer').value, 10);
+    state.settings.timerWarn = document.getElementById('set-timer-warn').checked;
+    state.settings.markUsed = document.getElementById('set-mark-used').checked;
+    state.settings.lockUsed = document.getElementById('set-lock-used').checked;
+    state.settings.showChoices = document.getElementById('set-show-choices').checked;
+    state.settings.allowShowAnswer = document.getElementById('set-allow-show-ans').checked;
+    state.settings.showScore = document.getElementById('set-show-score').checked;
+    state.settings.autoReward = document.getElementById('set-auto-reward').checked;
+    state.gameTitle = document.getElementById('inp-game-title').value.trim() || 'Vocabulary Challenge';
+    SoundEngine.updateBgm();
+    saveState();
+    renderBoard();
+  }
+
+  function renderQuestionsAdminList() {
+    const list = document.getElementById('questions-admin-list');
+    document.getElementById('q-count').textContent = state.questions.length;
+    list.innerHTML = '';
+
+    const sorted = [...state.questions].sort((a, b) => a.letter.localeCompare(b.letter));
+    sorted.forEach(q => {
+      const row = document.createElement('div');
+      row.className = 'item-row';
+      row.innerHTML = `
+        <div class="item-info">
+          <span class="letter-pill" style="font-size:1.1rem;padding:2px 12px;">${q.letter}</span>
+          ${q.image ? `<img src="${q.image}" class="item-thumb" alt="">` : ''}
+          <div>
+            <div style="font-weight:800;">${escapeHtml(q.question)}</div>
+            <div style="font-size:0.85rem;color:#475569;">Answer: <strong>${escapeHtml(q.answer)}</strong> • Type: ${q.type}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-3d btn-blue" style="padding:6px 12px;font-size:0.9rem;" data-edit-q="${q.letter}">Edit</button>
+          <button class="btn-3d btn-coral" style="padding:6px 12px;font-size:0.9rem;" data-del-q="${q.letter}">Delete</button>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+
+    list.querySelectorAll('[data-edit-q]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const q = state.questions.find(item => item.letter === btn.dataset.editQ);
+        if (!q) return;
+        document.getElementById('inp-q-letter').value = q.letter;
+        document.getElementById('inp-q-type').value = q.type;
+        document.getElementById('inp-q-text').value = q.question;
+        document.getElementById('inp-q-choices').value = (q.choices || []).join(', ');
+        document.getElementById('inp-q-answer').value = q.answer;
+        document.getElementById('inp-q-img-url').value = q.image || '';
+      });
+    });
+
+    list.querySelectorAll('[data-del-q]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.questions = state.questions.filter(item => item.letter !== btn.dataset.delQ);
+        saveState();
+        renderQuestionsAdminList();
+        renderBoard();
+      });
+    });
+  }
+
+  function renderRewardsAdminList() {
+    const list = document.getElementById('rewards-admin-list');
+    document.getElementById('r-count').textContent = state.rewards.length;
+    list.innerHTML = '';
+
+    state.rewards.forEach(r => {
+      const row = document.createElement('div');
+      row.className = 'item-row';
+      row.innerHTML = `
+        <div class="item-info">
+          <img src="${r.image || svgIcon('🎁', '#e0f2fe')}" class="item-thumb" alt="">
+          <div>
+            <div style="font-weight:800;">${escapeHtml(r.name)}</div>
+            <div style="font-size:0.85rem;color:#475569;">
+              Points: <strong>${r.points === 0 ? 'Random (1–5)' : '+' + r.points}</strong> •
+              Weight: ${r.weight || 1}
+              ${r.assignedLetter ? `• Assigned to Letter <strong>${r.assignedLetter}</strong>` : ''}
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-3d btn-blue" style="padding:6px 12px;font-size:0.9rem;" data-edit-r="${r.id}">Edit</button>
+          <button class="btn-3d btn-coral" style="padding:6px 12px;font-size:0.9rem;" data-del-r="${r.id}">Delete</button>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+
+    list.querySelectorAll('[data-edit-r]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const r = state.rewards.find(item => item.id === btn.dataset.editR);
+        if (!r) return;
+        document.getElementById('inp-r-id').value = r.id;
+        document.getElementById('inp-r-name').value = r.name;
+        document.getElementById('inp-r-points').value = r.points;
+        document.getElementById('inp-r-weight').value = r.weight || 3;
+        document.getElementById('inp-r-letter').value = r.assignedLetter || '';
+        document.getElementById('inp-r-img-url').value = r.image || '';
+      });
+    });
+
+    list.querySelectorAll('[data-del-r]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.rewards = state.rewards.filter(item => item.id !== btn.dataset.delR);
+        saveState();
+        renderRewardsAdminList();
+      });
+    });
+  }
+
+  /* File Upload Helper (Converts Media File to Data URI for offline/JSON portability) */
+  function readMediaFile(fileInput, callback) {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return callback(null, null);
+    const reader = new FileReader();
+    reader.onload = e => callback(e.target.result, file.name);
+    reader.readAsDataURL(file);
+  }
+
+  /* JSON Download & Import Validation */
+  function downloadJson(filename, dataObj) {
+    const blob = new Blob([JSON.stringify(dataObj, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function showJsonStatus(msg, isError = false) {
+    const el = document.getElementById('json-status-msg');
+    el.style.display = 'block';
+    el.style.background = isError ? '#fee2e2' : '#dcfce7';
+    el.style.color = isError ? '#991b1b' : '#166534';
+    el.style.border = `2px solid ${isError ? '#ef4444' : '#22c55e'}`;
+    el.textContent = msg;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /* Event Wiring */
+  function init() {
+    loadState();
+
+    // Populate A-Z Dropdowns
+    const qLetterSel = document.getElementById('inp-q-letter');
+    const rLetterSel = document.getElementById('inp-r-letter');
+    ALPHABET.forEach(l => {
+      qLetterSel.add(new Option(l, l));
+      rLetterSel.add(new Option(`Letter ${l}`, l));
+    });
+
+    // Top Bar Controls
+    document.getElementById('btn-reset-round').addEventListener('click', () => {
+      SoundEngine.click();
+      state.usedLetters = [];
+      saveState();
+      renderBoard();
+    });
+
+    document.getElementById('btn-quick-mute').addEventListener('click', () => {
+      state.settings.sfx = !state.settings.sfx;
+      if (state.settings.sfx) SoundEngine.click();
+      saveState();
+      renderBoard();
+    });
+
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      SoundEngine.click();
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    document.getElementById('btn-open-teacher').addEventListener('click', () => {
+      SoundEngine.click();
+      syncTeacherUI();
+      document.getElementById('teacher-modal').classList.add('active');
+    });
+
+    document.getElementById('btn-close-teacher').addEventListener('click', () => {
+      SoundEngine.click();
+      readSettingsFromUI();
+      document.getElementById('teacher-modal').classList.remove('active');
+    });
+
+    // Custom Background Music Upload & Clear
+    document.getElementById('set-bgm-file').addEventListener('change', e => {
+      readMediaFile(e.target, (dataUrl, fileName) => {
+        if (!dataUrl) return;
+        state.settings.customBgmData = dataUrl;
+        state.settings.customBgmName = fileName;
+        state.settings.bgm = true;
+        document.getElementById('set-bgm').checked = true;
+        document.getElementById('set-bgm-url').value = '';
+        document.getElementById('bgm-status-label').textContent = `Active: ${fileName}`;
+        SoundEngine.updateBgm();
+        saveState();
+      });
+    });
+
+    document.getElementById('btn-clear-bgm').addEventListener('click', () => {
+      state.settings.customBgmData = '';
+      state.settings.customBgmName = '';
+      document.getElementById('set-bgm-file').value = '';
+      document.getElementById('set-bgm-url').value = '';
+      document.getElementById('bgm-status-label').textContent = 'Active: Built-in Classroom Melody';
+      SoundEngine.updateBgm();
+      saveState();
+    });
+
+    // Custom Alphabet Board Background Upload & Clear
+    document.getElementById('set-board-bg-file').addEventListener('change', e => {
+      readMediaFile(e.target, (dataUrl, fileName) => {
+        if (!dataUrl) return;
+        state.settings.boardBgImage = dataUrl;
+        state.settings.boardBgName = fileName;
+        document.getElementById('set-board-bg-url').value = '';
+        document.getElementById('board-bg-status-label').textContent = `Active: ${fileName}`;
+        saveState();
+        renderBoard();
+      });
+    });
+
+    document.getElementById('btn-clear-board-bg').addEventListener('click', () => {
+      state.settings.boardBgImage = '';
+      state.settings.boardBgName = '';
+      document.getElementById('set-board-bg-file').value = '';
+      document.getElementById('set-board-bg-url').value = '';
+      document.getElementById('board-bg-status-label').textContent = 'Active: Default Cream Board';
+      saveState();
+      renderBoard();
+    });
+
+    // Question Modal Buttons
+    document.getElementById('btn-show-answer').addEventListener('click', () => {
+      SoundEngine.click();
+      document.getElementById('q-answer-banner').classList.add('visible');
+    });
+    document.getElementById('btn-try-again').addEventListener('click', resetQuestionAttempt);
+    document.getElementById('btn-confirm-correct').addEventListener('click', confirmCorrectAnswer);
+    document.getElementById('btn-get-reward').addEventListener('click', openRewardModal);
+    document.getElementById('btn-q-home').addEventListener('click', () => { SoundEngine.click(); closeAllModalsToHome(); });
+    document.getElementById('btn-q-close-top').addEventListener('click', () => { SoundEngine.click(); closeAllModalsToHome(); });
+    document.getElementById('btn-empty-home').addEventListener('click', () => { SoundEngine.click(); closeAllModalsToHome(); });
+    document.getElementById('btn-reward-home').addEventListener('click', () => { SoundEngine.click(); closeAllModalsToHome(); });
+    document.getElementById('btn-speak-question').addEventListener('click', speakCurrentQuestion);
+
+    // Keyboard Support (Press A-Z on Home Screen, Escape to close)
+    window.addEventListener('keydown', e => {
+      const anyModalOpen = document.querySelector('.modal-backdrop.active');
+      if (e.key === 'Escape' && anyModalOpen) {
+        if (!document.getElementById('teacher-modal').classList.contains('active')) {
+          closeAllModalsToHome();
+        }
+        return;
+      }
+      if (!anyModalOpen && /^[a-zA-Z]$/.test(e.key)) {
+        const letter = e.key.toUpperCase();
+        const hasQ = state.questions.some(q => q.letter.toUpperCase() === letter);
+        const isUsed = state.settings.markUsed && state.usedLetters.includes(letter);
+        handleLetterClick(letter, hasQ, isUsed && state.settings.lockUsed);
+      }
+    });
+
+    // Teacher Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Live Settings Listeners
+    ['set-sfx', 'set-bgm', 'set-volume', 'set-show-mute', 'set-bgm-url',
+     'set-board-bg-url', 'set-board-bg-tint', 'set-timer', 'set-timer-warn',
+     'set-mark-used', 'set-lock-used', 'set-show-choices', 'set-allow-show-ans',
+     'set-show-score', 'set-auto-reward'].forEach(id => {
+      document.getElementById(id).addEventListener('change', readSettingsFromUI);
+    });
+    document.getElementById('set-board-bg-tint').addEventListener('input', readSettingsFromUI);
+    document.getElementById('set-volume').addEventListener('input', readSettingsFromUI);
+
+    // Deck Actions
+    document.getElementById('btn-set-reset-round').addEventListener('click', () => {
+      state.usedLetters = [];
+      saveState();
+      renderBoard();
+      alert('Round reset! All letters are available again.');
+    });
+
+    document.getElementById('btn-set-reset-score').addEventListener('click', () => {
+      state.score = 0;
+      saveState();
+      renderBoard();
+      alert('Score reset to 0.');
+    });
+
+    document.getElementById('btn-set-shuffle-q').addEventListener('click', () => {
+      const letters = state.questions.map(q => q.letter);
+      for (let i = letters.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [letters[i], letters[j]] = [letters[j], letters[i]];
+      }
+      state.questions.forEach((q, idx) => { q.letter = letters[idx]; });
+      saveState();
+      renderQuestionsAdminList();
+      renderBoard();
+      alert('Questions shuffled across letters!');
+    });
+
+    document.getElementById('btn-set-shuffle-r').addEventListener('click', () => {
+      for (let i = state.rewards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.rewards[i], state.rewards[j]] = [state.rewards[j], state.rewards[i]];
+      }
+      saveState();
+      renderRewardsAdminList();
+      alert('Reward order shuffled!');
+    });
+
+    document.getElementById('btn-set-factory').addEventListener('click', () => {
+      if (!confirm('Restore default A–Z sample questions and rewards?')) return;
+      state.gameTitle = 'Vocabulary Challenge';
+      state.questions = structuredClone(DEFAULT_QUESTIONS);
+      state.rewards = structuredClone(DEFAULT_REWARDS);
+      state.usedLetters = [];
+      state.score = 0;
+      saveState();
+      syncTeacherUI();
+      renderBoard();
+    });
+
+    // Save Question
+    document.getElementById('btn-save-question').addEventListener('click', () => {
+      const letter = document.getElementById('inp-q-letter').value;
+      const type = document.getElementById('inp-q-type').value;
+      const question = document.getElementById('inp-q-text').value.trim();
+      const choices = document.getElementById('inp-q-choices').value.split(',').map(s => s.trim()).filter(Boolean);
+      const answer = document.getElementById('inp-q-answer').value.trim();
+      const urlVal = document.getElementById('inp-q-img-url').value.trim();
+      const fileInp = document.getElementById('inp-q-img-file');
+
+      if (!question || !answer) {
+        alert('Please enter both a Question Prompt and a Correct Answer.');
+        return;
+      }
+
+      readMediaFile(fileInp, uploadedDataUrl => {
+        const finalImg = uploadedDataUrl || urlVal;
+        const existingIdx = state.questions.findIndex(q => q.letter === letter);
+        const newObj = { letter, question, image: finalImg, type, choices, answer };
+        if (existingIdx >= 0) state.questions[existingIdx] = newObj;
+        else state.questions.push(newObj);
+
+        fileInp.value = '';
+        saveState();
+        renderQuestionsAdminList();
+        renderBoard();
+      });
+    });
+
+    document.getElementById('btn-clear-q-form').addEventListener('click', () => {
+      document.getElementById('inp-q-text').value = '';
+      document.getElementById('inp-q-choices').value = '';
+      document.getElementById('inp-q-answer').value = '';
+      document.getElementById('inp-q-img-url').value = '';
+      document.getElementById('inp-q-img-file').value = '';
+    });
+
+    // Save Reward
+    document.getElementById('btn-save-reward').addEventListener('click', () => {
+      const id = document.getElementById('inp-r-id').value || `reward_${Date.now()}`;
+      const name = document.getElementById('inp-r-name').value.trim();
+      const points = parseInt(document.getElementById('inp-r-points').value, 10) || 0;
+      const weight = parseInt(document.getElementById('inp-r-weight').value, 10) || 1;
+      const assignedLetter = document.getElementById('inp-r-letter').value;
+      const urlVal = document.getElementById('inp-r-img-url').value.trim();
+      const fileInp = document.getElementById('inp-r-img-file');
+
+      if (!name) {
+        alert('Please enter a Reward Name.');
+        return;
+      }
+
+      readMediaFile(fileInp, uploadedDataUrl => {
+        const finalImg = uploadedDataUrl || urlVal || svgIcon('🌟', '#fff9db');
+        const idx = state.rewards.findIndex(r => r.id === id);
+        const newReward = { id, name, image: finalImg, points, weight, assignedLetter };
+        if (idx >= 0) state.rewards[idx] = newReward;
+        else state.rewards.push(newReward);
+
+        document.getElementById('inp-r-id').value = '';
+        document.getElementById('inp-r-name').value = '';
+        document.getElementById('inp-r-img-url').value = '';
+        fileInp.value = '';
+        saveState();
+        renderRewardsAdminList();
+      });
+    });
+
+    document.getElementById('btn-clear-r-form').addEventListener('click', () => {
+      document.getElementById('inp-r-id').value = '';
+      document.getElementById('inp-r-name').value = '';
+      document.getElementById('inp-r-points').value = 2;
+      document.getElementById('inp-r-weight').value = 3;
+      document.getElementById('inp-r-letter').value = '';
+      document.getElementById('inp-r-img-url').value = '';
+      document.getElementById('inp-r-img-file').value = '';
+    });
+
+    // Export / Import Questions JSON
+    document.getElementById('btn-export-q').addEventListener('click', () => {
+      downloadJson('questions.json', {
+        gameTitle: state.gameTitle,
+        questions: state.questions
+      });
+    });
+
+    document.getElementById('file-import-q').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!data || !Array.isArray(data.questions)) {
+            throw new Error('JSON must contain a "questions" array.');
+          }
+          const validQuestions = data.questions.filter(q =>
+            q && typeof q.letter === 'string' && /^[A-Za-z]$/.test(q.letter.trim()) &&
+            typeof q.question === 'string' && typeof q.answer === 'string'
+          ).map(q => ({
+            letter: q.letter.trim().toUpperCase(),
+            question: q.question.trim(),
+            image: q.image || '',
+            type: q.type || 'multiple-choice',
+            choices: Array.isArray(q.choices) ? q.choices : [],
+            answer: q.answer.trim()
+          }));
+
+          if (validQuestions.length === 0) {
+            throw new Error('No valid A–Z questions found in file.');
+          }
+
+          state.gameTitle = data.gameTitle || state.gameTitle;
+          state.questions = validQuestions;
+          state.usedLetters = [];
+          saveState();
+          syncTeacherUI();
+          renderBoard();
+          showJsonStatus(`✅ Loaded ${validQuestions.length} questions for "${state.gameTitle}"!`);
+        } catch (err) {
+          showJsonStatus(`❌ Invalid Questions JSON: ${err.message}`, true);
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    // Export / Import Rewards JSON
+    document.getElementById('btn-export-r').addEventListener('click', () => {
+      downloadJson('rewards.json', { rewards: state.rewards });
+    });
+
+    document.getElementById('file-import-r').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!data || !Array.isArray(data.rewards) || data.rewards.length === 0) {
+            throw new Error('JSON must contain a non-empty "rewards" array.');
+          }
+          const validRewards = data.rewards.filter(r => r && typeof r.name === 'string').map((r, i) => ({
+            id: r.id || `reward_${Date.now()}_${i}`,
+            name: r.name.trim(),
+            image: r.image || svgIcon('🌟', '#fff9db'),
+            points: Number(r.points) || 0,
+            weight: Number(r.weight) || 1,
+            assignedLetter: r.assignedLetter || ''
+          }));
+
+          state.rewards = validRewards;
+          saveState();
+          syncTeacherUI();
+          showJsonStatus(`✅ Loaded ${validRewards.length} custom rewards!`);
+        } catch (err) {
+          showJsonStatus(`❌ Invalid Rewards JSON: ${err.message}`, true);
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    renderBoard();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
